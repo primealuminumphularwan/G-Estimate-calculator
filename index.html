@@ -480,7 +480,82 @@
   }
 
   loadRates();
-  renderAll();
+(function() {
+  const origRenderQuote = window.renderQuote;
+  window.renderQuote = function() {
+    if (typeof origRenderQuote === 'function') origRenderQuote();
+    const container = document.getElementById('quoteContainer');
+    if (!container || !Array.isArray(quoteItems) || !quoteItems.length) return;
+
+    const groups = {};
+    quoteItems.forEach(it => {
+      if (!groups[it.group]) groups[it.group] = [];
+      groups[it.group].push(it);
+    });
+
+    let html = '';
+    Object.keys(groups).forEach(gName => {
+      let sectionTotal = 0;
+      let rows = '';
+      groups[gName].forEach(it => {
+        const amt = Math.round(it.rate * it.size * it.qty);
+        sectionTotal += amt;
+        rows += `<tr>
+          <td>${it.name}</td>
+          <td>Rs. ${it.rate.toLocaleString()}</td>
+          <td>${it.size} × ${it.qty}</td>
+          <td><strong>Rs. ${amt.toLocaleString()}</strong></td>
+          <td class="no-print"><button class="btn btn-outline btn-sm" onclick="removeQuoteItem(${it.id})">✕</button></td>
+        </tr>`;
+      });
+      html += `<div class="group-header">
+        <span>${gName}</span>
+        <span>Section Total: Rs. ${sectionTotal.toLocaleString()}</span>
+      </div>
+      <table>
+        <thead><tr><th>Item</th><th>Section Rate</th><th>Size×Qty</th><th>Kul Qeemat</th><th class="no-print"></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    });
+    container.innerHTML = html;
+  };
+
+  window.copyWhatsApp = function() {
+    if (!quoteItems.length) { alert('Bill khali hai!'); return; }
+    const cName = document.getElementById('custTitle').value.trim() || 'Valued Customer';
+    const cPhone = document.getElementById('custPhone').value.trim();
+    let txt = `*PRIME ALUMINUM PHULARWAN*\nپرائم ایلومینیم پھلروان\nCustomer: ${cName}\n`;
+    if (cPhone) txt += `Phone: ${cPhone}\n`;
+    txt += `Date: ${document.getElementById('quoteDate').innerText}\n------------------------\n`;
+
+    const groups = {};
+    quoteItems.forEach(it => {
+      if (!groups[it.group]) groups[it.group] = [];
+      groups[it.group].push(it);
+    });
+
+    Object.keys(groups).forEach(g => {
+      let sectionTotal = 0;
+      txt += `\n*[${g}]*\n`;
+      groups[g].forEach(it => {
+        const amt = Math.round(it.rate * it.size * it.qty);
+        sectionTotal += amt;
+        txt += `• ${it.name}: ${it.size}ft × ${it.qty} @ Section Rate Rs.${it.rate.toLocaleString()} = Rs.${amt.toLocaleString()}\n`;
+      });
+      txt += `*${g} Kul Qeemat: Rs.${sectionTotal.toLocaleString()}*\n`;
+    });
+
+    txt += `\n------------------------\n`;
+    txt += `Aluminum: ${document.getElementById('subAlu').innerText}\n`;
+    txt += `Glass: ${document.getElementById('subGlass').innerText}\n`;
+    txt += `Hardware: ${document.getElementById('subHw').innerText}\n`;
+    txt += `*GRAND TOTAL: ${document.getElementById('grandTotal').innerText}*`;
+
+    navigator.clipboard.writeText(txt).then(() => alert('Quotation WhatsApp ke liye copy ho gayi hai!'));
+  };
+
+  if (typeof renderQuote === 'function') renderQuote();
+})();  renderAll();
 </script>
 </body>
 </html>
