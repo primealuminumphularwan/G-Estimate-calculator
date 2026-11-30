@@ -199,8 +199,29 @@
 <script>
   const ALL_SECTIONS = ["DC26F", "DC30F", "M23", "M28", "M24", "D29", "D42F", "D54F", "D51F", "D42", "D51", "D54", "D50A", "D50B", "D50", "D46", "D52"];
   const RATE_STORAGE_KEY = "alu_estimate_rates_v2";
+
+  const DEFAULT_RATES = {
+    "DC26F": 878,
+    "DC30F": 752,
+    "M23": 354,
+    "M28": 431,
+    "M24": 420,
+    "D29": 273,
+    "D42F": 406,
+    "D54F": 484,
+    "D51F": 528,
+    "D42": 318,
+    "D51": 451,
+    "D54": 395,
+    "D50A": 488,
+    "D50B": 688,
+    "D50": 551,
+    "D46": 859,
+    "D52": 432
+  };
+
   const rates = {};
-  ALL_SECTIONS.forEach(s => rates[s] = 0);
+  ALL_SECTIONS.forEach(s => rates[s] = DEFAULT_RATES[s] || 0);
 
   let selectedTicks = new Set(["DC26F", "DC30F", "M23", "M28", "M24", "D29"]);
   let customSelections = [];
@@ -220,7 +241,7 @@
       const saved = JSON.parse(raw);
       if (saved.rates) {
         ALL_SECTIONS.forEach(s => {
-          if (typeof saved.rates[s] === "number") rates[s] = saved.rates[s];
+          if (typeof saved.rates[s] === "number" && saved.rates[s] > 0) rates[s] = saved.rates[s];
         });
       }
       if (typeof saved.georgianRate === "number") document.getElementById("georgianRate").value = saved.georgianRate;
@@ -328,9 +349,9 @@
         <td>${info.formula} × ${qty}</td>
         <td class="right">${rft.toFixed(2)} ft</td>
         <td class="right" style="width:120px;">
-          <input type="number" min="0" step="1" value="${rate}" oninput="updateRate('${code}', this.value)" />
+          <input type="number" min="0" step="1" value="${rate}" oninput="updateRate('${code}', this)" />
         </td>
-        <td class="right"><strong>Rs ${amount.toFixed(0)}</strong></td>
+        <td class="right" id="amt_${code}"><strong>Rs ${amount.toFixed(0)}</strong></td>
       `;
       tbody.appendChild(tr);
     });
@@ -338,19 +359,39 @@
     return sectionsTotal;
   }
 
-  function updateRate(code, val) {
-    rates[code] = parseFloat(val) || 0;
-    renderAll(false);
+  function updateRate(code, inputEl) {
+    const newRate = parseFloat(inputEl.value) || 0;
+    rates[code] = newRate;
+
+    const W = getNum("widthIn");
+    const H = getNum("heightIn");
+    const qty = Math.max(1, getNum("qty"));
+    const d52Count = Math.max(0, getNum("d52Count"));
+    const info = calcSectionInches(code, W, H, d52Count);
+    const rft = (info.inches * qty) / 12;
+    const amount = rft * newRate;
+
+    const cell = document.getElementById(`amt_${code}`);
+    if (cell) cell.innerHTML = `<strong>Rs ${amount.toFixed(0)}</strong>`;
+    computeTotals();
   }
 
   function addCustomRow() {
-    customSelections.push({ code: "DC26F", feet: 0, rate: 0 });
+    const defaultCode = "DC26F";
+    customSelections.push({ code: defaultCode, feet: 0, rate: rates[defaultCode] || 0 });
     renderCustomRows();
     renderAll(false);
   }
 
   function removeCustomRow(idx) {
     customSelections.splice(idx, 1);
+    renderCustomRows();
+    renderAll(false);
+  }
+
+  function onCustomSectionChange(idx, newCode) {
+    customSelections[idx].code = newCode;
+    customSelections[idx].rate = rates[newCode] || 0;
     renderCustomRows();
     renderAll(false);
   }
@@ -365,7 +406,7 @@
       div.innerHTML = `
         <div>
           <label>Section</label>
-          <select onchange="customSelections[${i}].code=this.value; renderAll(false);">${opts}</select>
+          <select onchange="onCustomSectionChange(${i}, this.value)">${opts}</select>
         </div>
         <div>
           <label>Running Feet</label>
@@ -452,7 +493,6 @@
       `- ${pctLine}`,
       `GRAND TOTAL: Rs ${t.grandTotal.toFixed(0)}`
     ].join("\n");
-
     box.classList.remove("hidden");
     box.innerHTML = `
       <div>Customer: <strong>${t.custName}</strong> | Date: <strong>${t.estDate}</strong></div>
@@ -466,96 +506,12 @@
       <div>${pctLine.replace(/Rs ([\d.]+)/, "<strong>Rs $1</strong>")}</div>
       <div class="grand-total-line">Grand Total: Rs ${t.grandTotal.toFixed(0)}</div>
       <textarea id="copyArea" readonly>${summaryText}</textarea>
-      <div class="action-row">
-      <button type="button" class="btn btn-accent" onclick="copySummary()">Copy Estimate Text</button>
-        <button type="button" class="btn btn-secondary" onclick="window.print()">Save as PDF / Print</button>
-      </div>
     `;
   }
 
-  function copySummary() {
-    const ta = document.getElementById("copyArea");
-    ta.select();
-    document.execCommand("copy");
-  }
-
   loadRates();
-(function() {
-  const origRenderQuote = window.renderQuote;
-  window.renderQuote = function() {
-    if (typeof origRenderQuote === 'function') origRenderQuote();
-    const container = document.getElementById('quoteContainer');
-    if (!container || !Array.isArray(quoteItems) || !quoteItems.length) return;
-
-    const groups = {};
-    quoteItems.forEach(it => {
-      if (!groups[it.group]) groups[it.group] = [];
-      groups[it.group].push(it);
-    });
-
-    let html = '';
-    Object.keys(groups).forEach(gName => {
-      let sectionTotal = 0;
-      let rows = '';
-      groups[gName].forEach(it => {
-        const amt = Math.round(it.rate * it.size * it.qty);
-        sectionTotal += amt;
-        rows += `<tr>
-          <td>${it.name}</td>
-          <td>Rs. ${it.rate.toLocaleString()}</td>
-          <td>${it.size} × ${it.qty}</td>
-          <td><strong>Rs. ${amt.toLocaleString()}</strong></td>
-          <td class="no-print"><button class="btn btn-outline btn-sm" onclick="removeQuoteItem(${it.id})">✕</button></td>
-        </tr>`;
-      });
-      html += `<div class="group-header">
-        <span>${gName}</span>
-        <span>Section Total: Rs. ${sectionTotal.toLocaleString()}</span>
-      </div>
-      <table>
-        <thead><tr><th>Item</th><th>Section Rate</th><th>Size×Qty</th><th>Kul Qeemat</th><th class="no-print"></th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`;
-    });
-    container.innerHTML = html;
-  };
-
-  window.copyWhatsApp = function() {
-    if (!quoteItems.length) { alert('Bill khali hai!'); return; }
-    const cName = document.getElementById('custTitle').value.trim() || 'Valued Customer';
-    const cPhone = document.getElementById('custPhone').value.trim();
-    let txt = `*PRIME ALUMINUM PHULARWAN*\nپرائم ایلومینیم پھلروان\nCustomer: ${cName}\n`;
-    if (cPhone) txt += `Phone: ${cPhone}\n`;
-    txt += `Date: ${document.getElementById('quoteDate').innerText}\n------------------------\n`;
-
-    const groups = {};
-    quoteItems.forEach(it => {
-      if (!groups[it.group]) groups[it.group] = [];
-      groups[it.group].push(it);
-    });
-
-    Object.keys(groups).forEach(g => {
-      let sectionTotal = 0;
-      txt += `\n*[${g}]*\n`;
-      groups[g].forEach(it => {
-        const amt = Math.round(it.rate * it.size * it.qty);
-        sectionTotal += amt;
-        txt += `• ${it.name}: ${it.size}ft × ${it.qty} @ Section Rate Rs.${it.rate.toLocaleString()} = Rs.${amt.toLocaleString()}\n`;
-      });
-      txt += `*${g} Kul Qeemat: Rs.${sectionTotal.toLocaleString()}*\n`;
-    });
-
-    txt += `\n------------------------\n`;
-    txt += `Aluminum: ${document.getElementById('subAlu').innerText}\n`;
-    txt += `Glass: ${document.getElementById('subGlass').innerText}\n`;
-    txt += `Hardware: ${document.getElementById('subHw').innerText}\n`;
-    txt += `*GRAND TOTAL: ${document.getElementById('grandTotal').innerText}*`;
-
-    navigator.clipboard.writeText(txt).then(() => alert('Quotation WhatsApp ke liye copy ho gayi hai!'));
-  };
-
-  if (typeof renderQuote === 'function') renderQuote();
-})();  renderAll();
+  renderAll(true);
 </script>
 </body>
 </html>
+ 
