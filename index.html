@@ -26,7 +26,7 @@
     .header p { margin: 0; font-size: 13px; opacity: 0.9; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
@@ -63,11 +63,11 @@
 <div class="container">
   <div class="header">
     <h1>Aluminium Window & Door Estimate App</h1>
-    <p>Exact Running Feet (Baghair 16-ft Length Rule) • +2.5" F-Section Rule • Live Section Rate & Grand Total</p>
+    <p>Exact Running Feet • Color & Thickness (1.2mm / 1.6mm / 2mm) • Live Section Rate & Total Amount</p>
   </div>
 
   <div class="card">
-    <h2>1. Customer, Date, Item Type & Size (Inches)</h2>
+    <h2>1. Customer, Date, Color, Thickness, Item Type & Size (Inches)</h2>
     <div class="grid" style="margin-bottom:12px;">
       <div>
         <label>Customer Name</label>
@@ -78,8 +78,26 @@
         <input type="date" id="estDate" onchange="renderAll(false)" />
       </div>
       <div>
-        <label>Adjustment (%)</label>
-        <input type="number" id="pctAdj" value="0" step="0.5" placeholder="-5 ya +10" oninput="renderAll(false)" />
+        <label>Color / Coating</label>
+        <select id="colorType" onchange="applyAutoRates()">
+          <option value="DULL">DULL</option>
+          <option value="RAL">H23 / PC-RAL</option>
+          <option value="SAHARA">SAHARA / BROWN</option>
+          <option value="BLACK">BLACK / MULTI</option>
+          <option value="WOOD">WOOD COAT</option>
+        </select>
+      </div>
+      <div>
+        <label>Thickness</label>
+        <select id="thicknessType" onchange="applyAutoRates()">
+          <option value="1.2mm" selected>1.2mm</option>
+          <option value="1.6mm">1.6mm</option>
+          <option value="2mm">2mm</option>
+        </select>
+      </div>
+      <div>
+        <label>Discount (%)</label>
+        <input type="number" id="pctAdj" value="0" min="0" step="0.5" placeholder="e.g. 5 ya 10" oninput="renderAll(false)" />
       </div>
     </div>
 
@@ -135,7 +153,7 @@
   <div class="card">
     <h2>2. Sections Tick Karein (Ek Hi Line Mein)</h2>
     <div id="tickBar" class="single-line-ticks"></div>
-    <div class="note">Jo section tick hoga, uski Running Feet aur Total Amount neeche table mein saath nazar aayega. Rate (Rs / R.Ft) aap khud badal sakte hain.</div>
+    <div class="note">Jo section tick hoga, uski Running Feet, Rate aur Total Amount neeche table mein saath nazar aayega. Rate aap khud bhi badal sakte hain.</div>
 
     <div style="overflow-x: auto;">
       <table>
@@ -160,8 +178,12 @@
   </div>
 
   <div class="card">
-    <h2>4. Georgian Bar, Hardware, Glass & Labour</h2>
+    <h2>4. Square Feet Rate, Georgian Bar, Hardware, Glass & Labour</h2>
     <div class="grid">
+      <div>
+        <label>Square Feet Rate (Rs / Sq.Ft)</label>
+        <input type="number" id="sqftRate" value="0" min="0" step="1" oninput="renderAll(false)" />
+      </div>
       <div>
         <label>Georgian Bar Area (Sq.Ft)</label>
         <input type="number" id="georgianSqft" value="0" min="0" step="0.1" oninput="renderAll(false)" />
@@ -197,31 +219,43 @@
 </div>
 
 <script>
-  const ALL_SECTIONS = ["DC26F", "DC30F", "M23", "M28", "M24", "D29", "D42F", "D54F", "D51F", "D42", "D51", "D54", "D50A", "D50B", "D50", "D46", "D52"];
-  const RATE_STORAGE_KEY = "alu_estimate_rates_v2";
+  const ALL_SECTIONS = [
+    "DC26F", "DC30F", "M23", "M28", "M24", "D29",
+    "D42F", "D54F", "D51F", "D42", "D51", "D54",
+    "D50A", "D50B", "D50", "D46", "D52",
+    "EC26F", "EC30F", "EC 23", "EC 28", "EC 24"
+  ];
 
-  const DEFAULT_RATES = {
-    "DC26F": 878,
-    "DC30F": 752,
-    "M23": 354,
-    "M28": 431,
-    "M24": 420,
-    "D29": 273,
-    "D42F": 406,
-    "D54F": 484,
-    "D51F": 528,
-    "D42": 318,
-    "D51": 451,
-    "D54": 395,
-    "D50A": 488,
-    "D50B": 688,
-    "D50": 551,
-    "D46": 859,
-    "D52": 432
+  // Order: [DULL, H23/PC-RAL, SAHARA/BROWN, BLACK/MULTI, WOOD COAT]
+  const RATE_LIST_2026 = {
+    "DC26F": { "1.2mm": [878, 880, 942, 986, 1100] },
+    "DC30F": { "1.2mm": [752, 754, 807, 844, 943] },
+    "M23":   { "1.2mm": [354, 352, 379, 396, 443], "1.6mm": [445, 443, 476, 498, 556], "2mm": [540, 542, 580, 678, 607] },
+    "M28":   { "1.2mm": [431, 429, 461, 483, 539], "1.6mm": [532, 534, 571, 598, 668], "2mm": [643, 645, 690, 806, 722] },
+    "M24":   { "1.2mm": [420, 418, 449, 470, 525], "1.6mm": [495, 497, 532, 557, 621], "2mm": [603, 605, 647, 756, 678] },
+    "D29":   { "1.2mm": [273, 274, 293, 307, 343], "1.6mm": [351, 353, 378, 395, 441], "2mm": [402, 404, 432, 452, 505] },
+    "D42F":  { "1.2mm": [406, 408, 437, 457, 510], "1.6mm": [480, 482, 516, 540, 603], "2mm": [572, 574, 614, 643, 718] },
+    "D54F":  { "1.2mm": [484, 520, 486, 544, 608], "1.6mm": [580, 623, 582, 652, 728], "2mm": [700, 702, 751, 786, 878] },
+    "D51F":  { "1.2mm": [528, 530, 567, 594, 663], "1.6mm": [663, 665, 712, 745, 831], "2mm": [802, 860, 804, 900, 1005] },
+    "D42":   { "1.2mm": [318, 320, 342, 358, 400], "1.6mm": [383, 385, 412, 431, 481], "2mm": [443, 445, 476, 498, 556] },
+    "D51":   { "1.2mm": [451, 453, 485, 507, 566], "1.6mm": [557, 598, 559, 626, 699], "2mm": [672, 674, 721, 755, 843] },
+    "D54":   { "1.2mm": [395, 425, 397, 445, 496], "1.6mm": [482, 518, 484, 542, 605], "2mm": [578, 621, 580, 650, 725] },
+    "D50A":  { "1.2mm": [488, 490, 524, 549, 613], "1.6mm": [582, 625, 584, 654, 730], "2mm": [708, 710, 760, 795, 888] },
+    "D50B":  { "1.2mm": [688, 690, 738, 773, 863], "1.6mm": [886, 950, 888, 995, 1110], "2mm": [1091, 1093, 1170, 1224, 1366] },
+    "D50":   { "1.2mm": [551, 553, 592, 619, 691], "1.6mm": [705, 756, 707, 792, 884], "2mm": [849, 851, 911, 953, 1064] },
+    "D46":   { "1.2mm": [859, 921, 861, 964, 1076], "1.6mm": [1085, 1087, 1163, 1217, 1359], "2mm": [1331, 1333, 1426, 1493, 1666] },
+    "D52":   { "1.2mm": [432, 464, 434, 486, 543], "1.6mm": [513, 551, 515, 577, 644], "2mm": [620, 666, 622, 697, 778] },
+    "EC26F": { "1.2mm": [799, 797, 855, 895, 999] },
+    "EC30F": { "1.2mm": [682, 684, 732, 766, 855] },
+    "EC 23": { "1.2mm": [283, 285, 305, 319, 356] },
+    "EC 28": { "1.2mm": [365, 363, 391, 409, 456] },
+    "EC 24": { "1.2mm": [343, 345, 369, 386, 431] }
   };
 
+  const COLOR_INDEX = { DULL: 0, RAL: 1, SAHARA: 2, BLACK: 3, WOOD: 4 };
+  const RATE_STORAGE_KEY = "alu_estimate_rates_v2";
   const rates = {};
-  ALL_SECTIONS.forEach(s => rates[s] = DEFAULT_RATES[s] || 0);
+  ALL_SECTIONS.forEach(s => rates[s] = 0);
 
   let selectedTicks = new Set(["DC26F", "DC30F", "M23", "M28", "M24", "D29"]);
   let customSelections = [];
@@ -234,7 +268,34 @@
     document.getElementById("estDate").value = `${y}-${m}-${d}`;
   })();
 
+  function getNum(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function getListRate(code) {
+    const color = document.getElementById("colorType").value;
+    const thick = document.getElementById("thicknessType").value;
+    const idx = COLOR_INDEX[color] ?? 0;
+    const entry = RATE_LIST_2026[code];
+    if (!entry) return 0;
+    const arr = entry[thick] || entry["1.2mm"] || Object.values(entry)[0];
+    return arr ? arr[idx] : 0;
+  }
+
+  function applyAutoRates() {
+    ALL_SECTIONS.forEach(s => {
+      rates[s] = getListRate(s);
+    });
+    customSelections.forEach(row => {
+      row.rate = getListRate(row.code);
+    });
+    renderCustomRows();
+    renderAll(false);
+  }
+
   function loadRates() {
+    applyAutoRates();
     try {
       const raw = localStorage.getItem(RATE_STORAGE_KEY);
       if (!raw) return;
@@ -244,6 +305,7 @@
           if (typeof saved.rates[s] === "number" && saved.rates[s] > 0) rates[s] = saved.rates[s];
         });
       }
+      if (typeof saved.sqftRate === "number") document.getElementById("sqftRate").value = saved.sqftRate;
       if (typeof saved.georgianRate === "number") document.getElementById("georgianRate").value = saved.georgianRate;
       if (typeof saved.hardwarePerUnit === "number") document.getElementById("hardwarePerUnit").value = saved.hardwarePerUnit;
       if (typeof saved.glassRate === "number") document.getElementById("glassRate").value = saved.glassRate;
@@ -254,6 +316,7 @@
   function saveRates() {
     const data = {
       rates,
+      sqftRate: getNum("sqftRate"),
       georgianRate: getNum("georgianRate"),
       hardwarePerUnit: getNum("hardwarePerUnit"),
       glassRate: getNum("glassRate"),
@@ -266,18 +329,18 @@
     } catch (e) {}
   }
 
-  function getNum(id) {
-    const v = parseFloat(document.getElementById(id).value);
-    return isNaN(v) ? 0 : v;
-  }
-
   function calcSectionInches(code, W, H, d52Count) {
     switch (code) {
-      case "DC26F": return { formula: `W+2.5" (${(W + 2.5).toFixed(1)}")`, inches: W + 2.5 };
-      case "DC30F": return { formula: `(W+2.5")+2(H+2.5")`, inches: (W + 2.5) + 2 * (H + 2.5) };
-      case "M23": return { formula: `2×H (${(2 * H).toFixed(1)}")`, inches: 2 * H };
-      case "M28": return { formula: `2×H (${(2 * H).toFixed(1)}")`, inches: 2 * H };
-      case "M24": return { formula: `2×W (${(2 * W).toFixed(1)}")`, inches: 2 * W };
+      case "DC26F":
+      case "EC26F": return { formula: `W+2.5" (${(W + 2.5).toFixed(1)}")`, inches: W + 2.5 };
+      case "DC30F":
+      case "EC30F": return { formula: `(W+2.5")+2(H+2.5")`, inches: (W + 2.5) + 2 * (H + 2.5) };
+      case "M23":
+      case "EC 23":
+      case "M28":
+      case "EC 28": return { formula: `2×H (${(2 * H).toFixed(1)}")`, inches: 2 * H };
+      case "M24":
+      case "EC 24": return { formula: `2×W (${(2 * W).toFixed(1)}")`, inches: 2 * W };
       case "D29": return { formula: `2×H + W (${(2 * H + W).toFixed(1)}")`, inches: 2 * H + W };
       case "D42F":
       case "D54F":
@@ -309,7 +372,10 @@
 
   function toggleTick(code) {
     if (selectedTicks.has(code)) selectedTicks.delete(code);
-    else selectedTicks.add(code);
+    else {
+      selectedTicks.add(code);
+      if (!rates[code]) rates[code] = getListRate(code);
+    }
     renderAll(true);
   }
 
@@ -339,7 +405,7 @@
     Array.from(selectedTicks).forEach(code => {
       const info = calcSectionInches(code, W, H, d52Count);
       const rft = (info.inches * qty) / 12;
-      const rate = rates[code] || 0;
+      const rate = rates[code] ?? 0;
       const amount = rft * rate;
       sectionsTotal += amount;
 
@@ -377,8 +443,8 @@
   }
 
   function addCustomRow() {
-    const defaultCode = "DC26F";
-    customSelections.push({ code: defaultCode, feet: 0, rate: rates[defaultCode] || 0 });
+    const defaultCode = "EC26F";
+    customSelections.push({ code: defaultCode, feet: 0, rate: getListRate(defaultCode) });
     renderCustomRows();
     renderAll(false);
   }
@@ -391,11 +457,10 @@
 
   function onCustomSectionChange(idx, newCode) {
     customSelections[idx].code = newCode;
-    customSelections[idx].rate = rates[newCode] || 0;
+    customSelections[idx].rate = getListRate(newCode);
     renderCustomRows();
     renderAll(false);
   }
-
   function renderCustomRows() {
     const wrap = document.getElementById("customRows");
     wrap.innerHTML = "";
@@ -444,6 +509,7 @@
       customTotal += (row.feet || 0) * (row.rate || 0);
     });
 
+    const sqftTotal = totalSqft * getNum("sqftRate");
     const georgianSqft = getNum("georgianSqft");
     const georgianRate = getNum("georgianRate");
     const georgianTotal = georgianSqft * georgianRate;
@@ -452,10 +518,10 @@
     const glassTotal = totalSqft * getNum("glassRate");
     const labourTotal = totalSqft * getNum("labourRate");
 
-    const subTotal = tickedTotal + customTotal + georgianTotal + hardwareTotal + glassTotal + labourTotal;
-    const pct = getNum("pctAdj");
+    const subTotal = tickedTotal + customTotal + sqftTotal + georgianTotal + hardwareTotal + glassTotal + labourTotal;
+    const pct = Math.abs(getNum("pctAdj"));
     const pctAmt = (subTotal * pct) / 100;
-    const grandTotal = subTotal + pctAmt;
+    const grandTotal = subTotal - pctAmt;
 
     const custName = document.getElementById("custName").value.trim() || "—";
     const estDate = document.getElementById("estDate").value || "—";
@@ -463,7 +529,7 @@
     document.getElementById("areaInfo").textContent =
       `1 Unit Area: ${sqftPerUnit.toFixed(2)} Sq.Ft | Total Area (${qty} units): ${totalSqft.toFixed(2)} Sq.Ft`;
 
-    return { custName, estDate, tickedTotal, customTotal, georgianTotal, hardwareTotal, glassTotal, labourTotal, subTotal, pct, pctAmt, grandTotal, totalSqft, qty };
+    return { custName, estDate, tickedTotal, customTotal, sqftTotal, georgianTotal, hardwareTotal, glassTotal, labourTotal, subTotal, pct, pctAmt, grandTotal, totalSqft, qty };
   }
 
   function renderAll(rebuildTicks = true) {
@@ -474,17 +540,21 @@
 
   function showGrandTotal() {
     const t = computeTotals();
+    const colorText = document.getElementById("colorType").selectedOptions[0].text;
+    const thickText = document.getElementById("thicknessType").value;
     const box = document.getElementById("grandResult");
     const pctLine = t.pct === 0
-      ? "Adjustment (0%): Rs 0"
-      : `Adjustment (${t.pct > 0 ? "+" : ""}${t.pct}%): ${t.pctAmt >= 0 ? "+" : "-"}Rs ${Math.abs(t.pctAmt).toFixed(0)}`;
+      ? "Discount (0%): -Rs 0"
+      : `Discount (-${t.pct}%): -Rs ${t.pctAmt.toFixed(0)}`;
 
     const summaryText = [
       `Customer: ${t.custName}`,
       `Date: ${t.estDate}`,
+      `Color: ${colorText} | Thickness: ${thickText}`,
       `Aluminium Estimate Summary (${t.qty} Units, ${t.totalSqft.toFixed(2)} Sq.Ft):`,
       `- Ticked Sections: Rs ${t.tickedTotal.toFixed(0)}`,
       `- Custom Sections: Rs ${t.customTotal.toFixed(0)}`,
+      `- Square Feet Rate (${t.totalSqft.toFixed(2)} Sq.Ft): Rs ${t.sqftTotal.toFixed(0)}`,
       `- Georgian Bar: Rs ${t.georgianTotal.toFixed(0)}`,
       `- Hardware (${t.qty} units): Rs ${t.hardwareTotal.toFixed(0)}`,
       `- Glass: Rs ${t.glassTotal.toFixed(0)}`,
@@ -493,17 +563,20 @@
       `- ${pctLine}`,
       `GRAND TOTAL: Rs ${t.grandTotal.toFixed(0)}`
     ].join("\n");
+
     box.classList.remove("hidden");
     box.innerHTML = `
       <div>Customer: <strong>${t.custName}</strong> | Date: <strong>${t.estDate}</strong></div>
+      <div>Color: <strong>${colorText}</strong> | Thickness: <strong>${thickText}</strong></div>
       <div style="margin-top:6px;">Ticked Sections: <strong>Rs ${t.tickedTotal.toFixed(0)}</strong></div>
       <div>Custom Sections: <strong>Rs ${t.customTotal.toFixed(0)}</strong></div>
+      <div>Square Feet Rate (${t.totalSqft.toFixed(2)} Sq.Ft): <strong>Rs ${t.sqftTotal.toFixed(0)}</strong></div>
       <div>Georgian Bar: <strong>Rs ${t.georgianTotal.toFixed(0)}</strong></div>
       <div>Hardware (${t.qty} units): <strong>Rs ${t.hardwareTotal.toFixed(0)}</strong></div>
       <div>Glass (${t.totalSqft.toFixed(2)} Sq.Ft): <strong>Rs ${t.glassTotal.toFixed(0)}</strong></div>
       <div>Labour & Fitting (${t.totalSqft.toFixed(2)} Sq.Ft): <strong>Rs ${t.labourTotal.toFixed(0)}</strong></div>
       <div>Subtotal: <strong>Rs ${t.subTotal.toFixed(0)}</strong></div>
-      <div>${pctLine.replace(/Rs ([\d.]+)/, "<strong>Rs $1</strong>")}</div>
+      <div>${pctLine.replace(/-Rs ([\d.]+)/, "<strong>-Rs $1</strong>")}</div>
       <div class="grand-total-line">Grand Total: Rs ${t.grandTotal.toFixed(0)}</div>
       <textarea id="copyArea" readonly>${summaryText}</textarea>
     `;
@@ -514,4 +587,4 @@
 </script>
 </body>
 </html>
- 
+  
