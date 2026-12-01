@@ -8,20 +8,49 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Noto Sans Arabic', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    input[type="number"], input[type="text"], input[type="date"], select {
-      border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.45rem 0.65rem; background-color: #ffffff; width: 100%;
+    body {
+      font-family: 'Noto Sans Arabic', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
     }
-    input:focus, select:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2); }
-    .num-ltr { direction: ltr; display: inline-block; }
+    .urdu-title {
+      font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif;
+      line-height: 2;
+    }
+    input[type="number"], input[type="text"], input[type="date"], select {
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      background-color: #ffffff;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+    .num-ltr {
+      direction: ltr;
+      display: inline-block;
+    }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
-      #printable-bill { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      #printable-bill {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
     }
   </style>
 </head>
 <body class="p-2 md:p-6">
+
   <div class="max-w-5xl mx-auto">
     <!-- Top Header -->
     <div class="bg-gradient-to-l from-slate-900 via-slate-800 to-sky-900 text-white rounded-2xl p-5 shadow-lg mb-6">
@@ -45,6 +74,7 @@
     <!-- Main Form Card -->
     <div class="bg-white rounded-2xl shadow-md p-5 mb-6 border border-slate-200 no-print">
       <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4">1. کسٹمر، تاریخ، کلر، گیج، آئٹم کی قسم اور سائز (انچوں میں)</h2>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-5">
         <div>
           <label class="block text-sm font-semibold mb-1">کسٹمر کا نام</label>
@@ -97,7 +127,9 @@
             + مزید سائز شامل کریں
           </button>
         </div>
+
         <div id="sizesContainer" class="space-y-2.5"></div>
+
         <div class="mt-3 pt-2 border-t border-sky-200 flex flex-wrap gap-4 text-sm font-semibold text-sky-950">
           <span>کل یونٹس (تعداد): <strong id="summaryTotalUnits" class="num-ltr">1</strong></span>
           <span>کل رقبہ (Sq.Ft): <strong id="summaryTotalSqFt" class="num-ltr">0.00</strong></span>
@@ -137,6 +169,7 @@
       <!-- Section 2: Sections Table -->
       <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-3">2. سیکشنز منتخب کریں (رننگ فٹ اور ریٹ)</h2>
       <p class="text-xs text-slate-500 mb-3">جو سیکشن ٹک ہوگا اس کی رننگ فٹ اور رقم خودکار شمار ہوگی۔ ریٹ آپ خود بھی تبدیل کر سکتے ہیں۔</p>
+
       <div class="overflow-x-auto mb-4">
         <table class="w-full text-sm border-collapse border border-slate-300">
           <thead class="bg-slate-800 text-white">
@@ -197,8 +230,9 @@
           ➕ موجودہ آئٹم کو بل فہرست میں شامل کریں
         </button>
       </div>
-            </div>
-                <!-- Printable / PDF Quotation Card -->
+    </div>
+
+    <!-- Printable / PDF Quotation Card -->
     <div id="printable-bill" class="bg-white rounded-2xl shadow-lg p-6 border border-slate-300">
       <div class="border-b-2 border-slate-800 pb-4 mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
@@ -294,10 +328,12 @@
 
   <script>
     document.getElementById('estimateDate').valueAsDate = new Date();
-    let sizes = [{ width: 48, height: 48, qty: 1 }];
+
+    let sizes = [
+      { width: 48, height: 48, qty: 1 }
+    ];
+
     let savedQuotationItems = [];
-    let currentSections = [];
-    let customSections = [];
 
     const defaultSections = {
       window: [
@@ -326,7 +362,11 @@
         { id: 'D46', name: 'D46 Beading (گولا)', formulaDesc: '4×W + 4×H', checked: true, rate: 110, calc: (w, h) => (4 * w + 4 * h) / 12 }
       ]
     };
-           function loadSavedRates() {
+
+    let currentSections = [];
+    let customSections = [];
+
+    function loadSavedRates() {
       try {
         const saved = JSON.parse(localStorage.getItem('prime_alu_rates_v1'));
         if (saved) {
@@ -358,73 +398,8 @@
       const container = document.getElementById('sizesContainer');
       container.innerHTML = '';
       sizes.forEach((sz, idx) => {
-        const row = document.createElement('div');
-        row.className = 'grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-lg border border-sky-200';
-        row.innerHTML = `
-          <div class="col-span-12 sm:col-span-1 text-xs font-bold text-slate-600">#${idx + 1}</div>
-          <div class="col-span-4 sm:col-span-3">
-            <label class="block text-[11px] text-slate-500">چوڑائی (انچ)</label>
-            <input type="number" value="${sz.width}" min="1" oninput="updateSize(${idx}, 'width', this.value)" />
-          </div>
-          <div class="col-span-4 sm:col-span-3">
-            <label class="block text-[11px] text-slate-500">اونچائی (انچ)</label>
-            <input type="number" value="${sz.height}" min="1" oninput="updateSize(${idx}, 'height', this.value)" />
-          </div>
-          <div class="col-span-4 sm:col-span-3">
-            <label class="block text-[11px] text-slate-500">تعداد (Units)</label>
-            <input type="number" value="${sz.qty}" min="1" oninput="updateSize(${idx}, 'qty', this.value)" />
-          </div>
-          <div class="col-span-12 sm:col-span-2 flex justify-end">
-            ${sizes.length > 1 ? `<button type="button" onclick="removeSizeRow(${idx})" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold px-2.5 py-1.5 rounded-lg">ختم کریں</button>` : '<span class="text-xs text-slate-400">بنیادی سائز</span>'}
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function addSizeRow() { sizes.push({ width: 48, height: 48, qty: 1 }); renderSizes(); calculateAll(); }
-    function removeSizeRow(idx) { if (sizes.length > 1) { sizes.splice(idx, 1); renderSizes(); calculateAll(); } }
-    function updateSize(idx, field, val) { sizes[idx][field] = parseFloat(val) || 0; calculateAll(); }
-
-    function onItemTypeChange() {
-      const type = document.getElementById('itemType').value;
-      document.getElementById('doorOptionsBox').classList.toggle('hidden', type !== 'door');
-      let savedSectionRates = {};
-      try {
-        const saved = JSON.parse(localStorage.getItem('prime_alu_rates_v1'));
-        if (saved && saved.sections) savedSectionRates = saved.sections;
-      } catch (e) {}
-      currentSections = defaultSections[type].map(sec => ({
-        ...sec,
-        rate: savedSectionRates[sec.id] !== undefined ? savedSectionRates[sec.id] : sec.rate
-      }));
-      calculateAll();
-    }
-
-    function addCustomSection() {
-      const name = prompt('کسٹم سیکشن کا نام درج کریں (مثلاً D51 یا M30):');
-      if (!name) return;
-      const rft = parseFloat(prompt('اس سیکشن کی کل رننگ فٹ (R.Ft) درج کریں:', '10')) || 0;
-      const rate = parseFloat(prompt('ریٹ فی رننگ فٹ (Rs) درج کریں:', '200')) || 0;
-      customSections.push({ id: 'CUSTOM_' + Date.now(), name, formulaDesc: 'کسٹم اندراج', checked: true, customRft: rft, rate, isCustom: true });
-      calculateAll();
-    }
-
-    function toggleSection(idx, isCustom) {
-      if (isCustom) customSections[idx].checked = !customSections[idx].checked;
-      else currentSections[idx].checked = !currentSections[idx].checked;
-      calculateAll();
-    }
-
-    function updateSectionRate(idx, isCustom, val) {
-      const r = parseFloat(val) || 0;
-      if (isCustom) customSections[idx].rate = r;
-      else currentSections[idx].rate = r;
-      calculateAll();
-    }
-
-    function updateCustomRft(idx, val) { customSections[idx].customRft = parseFloat(val) || 0; calculateAll(); }
-        function calculateAll() {
+        const row = docume           
+            function calculateAll() {
       let totalUnits = 0;
       let totalSqFt = 0;
 
@@ -445,21 +420,32 @@
 
       currentSections.forEach((sec, idx) => {
         let totalRft = 0;
-        sizes.forEach(sz => { totalRft += sec.calc(sz.width, sz.height) * (sz.qty || 0); });
+        sizes.forEach(sz => {
+          totalRft += sec.calc(sz.width, sz.height) * (sz.qty || 0);
+        });
         const amount = sec.checked ? totalRft * sec.rate : 0;
         if (sec.checked) {
           sectionsTotalAmount += amount;
-          billRows.push({ desc: sec.name, qtyText: totalRft.toFixed(2) + ' R.Ft', rate: sec.rate, amount });
+          billRows.push({
+            desc: sec.name,
+            qtyText: totalRft.toFixed(2) + ' R.Ft',
+            rate: sec.rate,
+            amount: amount
+          });
         }
 
         const tr = document.createElement('tr');
         tr.className = sec.checked ? 'bg-white' : 'bg-slate-50 text-slate-400';
         tr.innerHTML = `
-          <td class="p-2 border border-slate-300 text-center"><input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, false)" class="w-4 h-4 accent-sky-600" /></td>
+          <td class="p-2 border border-slate-300 text-center">
+            <input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, false)" class="w-4 h-4 accent-sky-600" />
+          </td>
           <td class="p-2 border border-slate-300 font-semibold">${sec.name}</td>
           <td class="p-2 border border-slate-300 text-xs num-ltr text-right">${sec.formulaDesc}</td>
           <td class="p-2 border border-slate-300 text-center font-semibold num-ltr">${totalRft.toFixed(2)}</td>
-          <td class="p-2 border border-slate-300 text-center"><input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, false, this.value)" class="text-center p-1 text-sm" /></td>
+          <td class="p-2 border border-slate-300 text-center">
+            <input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, false, this.value)" class="text-center p-1 text-sm" />
+          </td>
           <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(amount).toLocaleString()}</td>
         `;
         tbody.appendChild(tr);
@@ -469,17 +455,28 @@
         const amount = sec.checked ? sec.customRft * sec.rate : 0;
         if (sec.checked) {
           sectionsTotalAmount += amount;
-          billRows.push({ desc: sec.name + ' (کسٹم)', qtyText: sec.customRft.toFixed(2) + ' R.Ft', rate: sec.rate, amount });
+          billRows.push({
+            desc: sec.name + ' (کسٹم)',
+            qtyText: sec.customRft.toFixed(2) + ' R.Ft',
+            rate: sec.rate,
+            amount: amount
+          });
         }
 
         const tr = document.createElement('tr');
         tr.className = 'bg-indigo-50/40';
         tr.innerHTML = `
-          <td class="p-2 border border-slate-300 text-center"><input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, true)" class="w-4 h-4 accent-indigo-600" /></td>
+          <td class="p-2 border border-slate-300 text-center">
+            <input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, true)" class="w-4 h-4 accent-indigo-600" />
+          </td>
           <td class="p-2 border border-slate-300 font-semibold">${sec.name}</td>
           <td class="p-2 border border-slate-300 text-xs">کسٹم R.Ft</td>
-          <td class="p-2 border border-slate-300 text-center"><input type="number" value="${sec.customRft}" min="0" step="0.1" oninput="updateCustomRft(${idx}, this.value)" class="text-center p-1 text-sm w-24" /></td>
-          <td class="p-2 border border-slate-300 text-center"><input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, true, this.value)" class="text-center p-1 text-sm" /></td>
+          <td class="p-2 border border-slate-300 text-center">
+            <input type="number" value="${sec.customRft}" min="0" step="0.1" oninput="updateCustomRft(${idx}, this.value)" class="text-center p-1 text-sm w-24" />
+          </td>
+          <td class="p-2 border border-slate-300 text-center">
+            <input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, true, this.value)" class="text-center p-1 text-sm" />
+          </td>
           <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(amount).toLocaleString()}</td>
         `;
         tbody.appendChild(tr);
@@ -512,9 +509,14 @@
       const discountAmt = (subTotal * discountPct) / 100;
       const grandTotal = subTotal - discountAmt;
 
-      const typeLabels = { window: 'ونڈو (سلائیڈنگ + جالی)', fix: 'فکس ونڈو (Fix Window)', door: 'ڈور سیٹ (Door Set)' };
+      const typeLabels = {
+        window: 'ونڈو (سلائیڈنگ + جالی)',
+        fix: 'فکس ونڈو (Fix Window)',
+        door: 'ڈور سیٹ (Door Set)'
+      };
       document.getElementById('billCustomer').textContent = document.getElementById('customerName').value || 'واک ان کسٹمر';
-      document.getElementById('billDate').textContent = document.getElementById('estimateDate').value || '-';
+      document.getElementById('billDate').textContent = document.getElementById('estimateDate').
+          document.getElementById('billDate').textContent = document.getElementById('estimateDate').value || '-';
       document.getElementById('billItemType').textContent = typeLabels[document.getElementById('itemType').value];
       document.getElementById('billColor').textContent = document.getElementById('colorType').value;
       document.getElementById('billThickness').textContent = document.getElementById('thickness').value;
@@ -557,26 +559,46 @@
       document.getElementById('billDiscountAmt').textContent = '- Rs ' + Math.round(discountAmt).toLocaleString();
       document.getElementById('billGrandTotal').textContent = 'Rs ' + Math.round(grandTotal).toLocaleString();
     }
-
-    function addToQuotationList() {
-      const typeLabels = { window: 'ونڈو (سلائیڈنگ + جالی)', fix: 'فکس ونڈو (Fix Window)', door: 'ڈور سیٹ (Door Set)' };
+        function addToQuotationList() {
+      const typeLabels = {
+        window: 'ونڈو (سلائیڈنگ + جالی)',
+        fix: 'فکس ونڈو (Fix Window)',
+        door: 'ڈور سیٹ (Door Set)'
+      };
       const currentSubText = document.getElementById('billSubTotal').textContent.replace(/[^\d]/g, '');
       let existingSum = 0;
       savedQuotationItems.forEach(i => existingSum += i.total);
       const currentItemOnly = (parseFloat(currentSubText) || 0) - existingSum;
-      if (currentItemOnly <= 0) { alert('براہ کرم پہلے موجودہ آئٹم کی قیمت یا سیکشن درج کریں۔'); return; }
+
+      if (currentItemOnly <= 0) {
+        alert('براہ کرم پہلے موجودہ آئٹم کی قیمت یا سیکشن درج کریں۔');
+        return;
+      }
+
       const sizeSummary = sizes.map(s => `${s.width}"×${s.height}" (${s.qty})`).join(', ');
-      savedQuotationItems.push({ label: typeLabels[document.getElementById('itemType').value], details: sizeSummary, total: currentItemOnly });
+      savedQuotationItems.push({
+        label: typeLabels[document.getElementById('itemType').value],
+        details: sizeSummary,
+        total: currentItemOnly
+      });
+
       renderSavedList();
       calculateAll();
     }
 
-    function removeSavedItem(idx) { savedQuotationItems.splice(idx, 1); renderSavedList(); calculateAll(); }
+    function removeSavedItem(idx) {
+      savedQuotationItems.splice(idx, 1);
+      renderSavedList();
+      calculateAll();
+    }
 
     function renderSavedList() {
       const wrapper = document.getElementById('savedListWrapper');
       const body = document.getElementById('savedListBody');
-      if (savedQuotationItems.length === 0) { wrapper.classList.add('hidden'); return; }
+      if (savedQuotationItems.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
       wrapper.classList.remove('hidden');
       body.innerHTML = '';
       savedQuotationItems.forEach((item, idx) => {
