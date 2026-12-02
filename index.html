@@ -1,634 +1,205 @@
-<!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<!doctype html>
+<html lang="ur">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prime Aluminum Phularwan - ایلومینیم ونڈو اور ڈور ایسٹیمیٹ ایپ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Noto Sans Arabic', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-    .urdu-title {
-      font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif;
-      line-height: 2;
-    }
-    input[type="number"], input[type="text"], input[type="date"], select {
-      border: 1px solid #cbd5e1;
-      border-radius: 0.5rem;
-      padding: 0.45rem 0.65rem;
-      background-color: #ffffff;
-      width: 100%;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: #0284c7;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
-    }
-    .num-ltr {
-      direction: ltr;
-      display: inline-block;
-    }
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: #ffffff;
-      }
-      #printable-bill {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime Aluminum Phularwan</title>
+<style>
+:root{--navy:#16324f;--gold:#c49a45;--bg:#f3f6f8;--line:#d9e1e8}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Nastaliq Urdu",sans-serif;background:var(--bg);color:#17212b}
+header{background:var(--navy);color:white;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#f1dcae;font-size:14px}
+main{max-width:760px;margin:16px auto;padding:0 12px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #16324f0b}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;margin-bottom:5px;color:#475569}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:white;color:#17212b}
+button{border:0;border-radius:9px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:var(--navy);color:white}.secondary{background:#e7edf3;color:var(--navy)}.gold{background:var(--gold);color:#171717}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:12px;border-radius:10px;background:#f4f7fa}.metric span{display:block;font-size:12px;color:#64748b}.metric strong{display:block;font-size:19px;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:#475569}
+.note{font-size:12px;color:#64748b;line-height:1.5}.rtl{direction:rtl;text-align:right}.window{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.window h3{font-size:15px;margin:0 0 10px}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}header h1{font-size:19px}.metric strong{font-size:17px}}
+</style>
 </head>
-<body class="p-2 md:p-6">
+<body>
+<header><h1>Prime Aluminum Phularwan</h1><p>Prime Aluminum &amp; Glass · Phularwan</p></header>
+<main>
+<section class="card">
+<h2>Customer Details / کسٹمر کی تفصیل</h2>
+<div style="margin:0 0 12px;padding:10px;background:#f8fafc;border-radius:8px"><label style="display:flex;align-items:center;gap:8px;margin:0"><input id="bismillah" type="checkbox" style="width:auto" checked> بسم اللہ الرحمن الرحیم — Include on estimate / اندازے پر شامل کریں</label></div>
+<div class="grid">
+<div><label>Customer Name / نام</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Mobile Number / موبائل</label><input id="mobile" inputmode="tel" placeholder="03xx-xxxxxxx"></div>
+<div><label>Date / تاریخ</label><input id="date" type="date"></div>
+<div><label>Estimate No. / نمبر</label><input id="estimateNo" placeholder="Auto / optional"></div>
+</div></section>
+<section class="card">
+<h2>Rates / ریٹ</h2>
+<div class="grid">
+<div><label>Glass rate (Rs / sq ft)</label><input id="glassRate" type="number" value="400" min="0"></div>
+<div><label>Hardware (Rs / window)</label><input id="hardwareRate" type="number" value="2000" min="0"></div>
+<div><label>Labour (Rs / running ft)</label><input id="labourRate" type="number" value="150" min="0"></div>
+<div><label>Aluminium discount (%) — صرف Aluminium پر</label><input id="discount" type="number" value="4" min="0" max="100"></div>
+<div><label>Glass discount (%)</label><input id="glassDiscount" type="number" value="6" min="0" max="100"></div>
+</div>
+<p class="note">Aluminium کا 4% discount صرف Aluminium پر لگے گا۔ Glass کا 6% discount صرف Glass پر۔ Wastage شامل نہیں۔</p>
+<div style="margin-top:12px"><label>Section colour / رنگ</label><select id="sectionColor" onchange="renderRateEditor()"><option value="0">Dull</option><option value="1">H23 / PC-RAL</option><option value="2">Sahara / Brown</option><option value="3">Black / Multi</option><option value="4">Wood Coat</option></select></div>
+<div id="rateEditor" style="margin-top:10px"></div>
+</section>
+<section class="card">
+<h2>Measurement Helper / پیمائش کا حساب</h2>
+<p class="note">آپ کے بتائے ہوئے اصول کے مطابق 8 سوتَر = 1 انچ۔ یہاں فٹ، انچ اور سوتَر ڈالیں؛ نتیجہ انچ میں آئے گا۔ پھر اسے ونڈو کے Width یا Height میں درج کریں۔</p>
+<div class="grid">
+<div><label>Feet / فٹ</label><input id="measureFeet" type="number" min="0" value="0"></div>
+<div><label>Inches / انچ</label><input id="measureInches" type="number" min="0" value="0"></div>
+<div><label>Suter / سوتَر (0–7)</label><input id="measureSuter" type="number" min="0" max="7" value="0"></div>
+<div class="metric"><span>Total in inches / کل انچ</span><strong id="measureResult">0</strong></div>
+</div>
+<div class="actions"><button class="secondary" onclick="applyMeasurement('width')">Set first Window Width / پہلی ونڈو کی چوڑائی</button><button class="secondary" onclick="applyMeasurement('height')">Set first Window Height / پہلی ونڈو کی اونچائی</button></div>
+<p class="note" id="measureStatus"></p>
+</section>
+<section class="card">
+<h2>Windows / کھڑکیاں</h2>
+<div id="windows"></div>
+<div class="actions"><button class="secondary" onclick="addWindow()">＋ نئی Window شامل کریں</button><button class="primary" onclick="calculate()">Calculate / حساب کریں</button></div>
+<p class="note">ہر ونڈو میں 26 نیچے، 30 اوپر/دائیں/بائیں؛ دونوں پلوں میں M23 بائیں، M28 دائیں، M24 اوپر اور نیچے۔ F سیکشن کی متعلقہ لمبائی میں 0.25 انچ اضافہ ہوگا۔ جالی کا D29 الگ منتخب کریں۔</p>
+<div id="sectionBreakdown" style="overflow-x:auto;margin-top:12px"></div>
+</section>
+<section class="card">
+<h2>Estimate Summary / حساب</h2>
+<div class="summary">
+  <div class="metric"><span>Aluminium</span><strong id="alTotal">Rs 0</strong></div>
+<div class="metric"><span>Glass</span><strong id="glassTotal">Rs 0</strong></div>
+<div class="metric"><span>Hardware</span><strong id="hardwareTotal">Rs 0</strong></div>
+<div class="metric"><span>Labour</span><strong id="labourTotal">Rs 0</strong></div>
+<div class="metric"><span>Grand Total</span><strong id="grandTotal">Rs 0</strong></div>
+<div class="metric"><span>Advance / ایڈوانس</span><input id="advance" type="number" value="0" min="0" oninput="calculate()" style="margin-top:6px"></div>
+<div class="metric"><span>Final Deal / طے شدہ قیمت</span><input id="finalDeal" type="number" min="0" placeholder="Optional" oninput="calculate()" style="margin-top:6px"></div>
+<div class="metric"><span>Balance / بقایا</span><strong id="balance">Rs 0</strong></div>
+</div>
+<div class="actions"><button class="gold" onclick="saveEstimate()">Save Estimate / محفوظ کریں</button><button class="secondary" onclick="shareEstimate()">Share / شیئر کریں</button><button class="secondary" onclick="printEstimate()">PDF / Print</button><button class="secondary" onclick="newEstimate()">New / نیا اندازہ</button></div>
+<p id="status" class="note"></p>
+</section>
+<section class="card">
+<h2>Saved Estimates / محفوظ اندازے</h2>
+<div class="grid"><div><label>Search customer / کسٹمر تلاش کریں</label><input id="search" placeholder="نام یا موبائل" oninput="renderSaved()"></div><div style="display:flex;align-items:end"><button class="secondary" onclick="renderSaved()">Search / تلاش</button></div></div>
+<div id="savedList" style="margin-top:12px"></div>
+<div class="actions"><button class="secondary" onclick="exportBackup()">Download Backup / بیک اپ ڈاؤن لوڈ</button><button class="secondary" onclick="document.getElementById('backupFile').click()">Restore Backup / بیک اپ واپس لائیں</button><input id="backupFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(event)"></div><p class="note">اہم: اندازے اسی browser/device میں محفوظ ہوتے ہیں۔ بیک اپ ڈاؤن لوڈ کر کے محفوظ رکھیں؛ دوسرے فون میں واپس لانے کے لیے Restore Backup استعمال کریں۔ یہ browser prototype ہے، مکمل Android APK ابھی تیار نہیں۔</p>
+</section>
+</main>
+<script>
+let count=0;
+const rateData={
+'DC26F':[878,880,942,986,1100],'DC26C':[774,776,830,869,970],'EC26F':[797,799,855,895,999],'M26F':[678,680,728,762,850],
+'DC30F':[752,754,807,844,943],'DC30C':[672,674,721,755,843],'M30F':[610,612,655,685,765],'EC30F':[682,684,732,766,855],
+'M23':[352,354,379,396,443],'M28':[429,431,461,483,539],'M24':[418,420,449,470,525],'D29':[273,274,293,307,343]
+};
+const colorNames=['Dull','H23 / PC-RAL','Sahara / Brown','Black / Multi','Wood Coat'];
+const defaultRate=JSON.parse(localStorage.getItem('primeSectionRates')||'{}');
+function getRate(code){const c=Number(document.getElementById('sectionColor')?.value||0);return Number((defaultRate[code]&&defaultRate[code][c]!==undefined)?defaultRate[code][c]:(rateData[code]?.[c]||0));}
+function renderRateEditor(){const c=Number(document.getElementById('sectionColor').value||0);const codes=Object.keys(rateData);document.getElementById('rateEditor').innerHTML='<p class="note">ریٹ لسٹ 3-Apr-2026 کے دستیاب سیکشن ریٹ (فی رننگ فٹ) درج ہیں۔ ہر ریٹ آپ تبدیل کر سکتے ہیں۔</p><div class="grid">'+codes.map(code=>`<div><label>${code} — Rs/ft</label><input type="number" min="0" step="0.01" data-rate-code="${code}" value="${(defaultRate[code]&&defaultRate[code][c]!==undefined)?defaultRate[code][c]:rateData[code][c]}" onchange="saveRate('${code}',${c},this.value)"></div>`).join('')+'</div>';}
+function saveRate(code,c,v){defaultRate[code]=defaultRate[code]||{};defaultRate[code][c]=Math.max(0,Number(v)||0);localStorage.setItem('primeSectionRates',JSON.stringify(defaultRate));calculate();}
+function addWindow(data={}){
+ count++;const div=document.createElement('div');div.className='window';div.dataset.id=count;
+ const opts=(arr,selected)=>arr.map(x=>`<option value="${x}" ${selected===x?'selected':''}>${x}</option>`).join('');
+ div.innerHTML=`<h3>Window ${count}</h3><div class="grid">
+ <div><label>26 نیچے والا سیکشن</label><select class="sec26">${opts(['DC26F','DC26C','EC26F','M26F'],data.sec26||'DC26F')}</select></div>
+ <div><label>30 اوپر/دائیں/بائیں سیکشن</label><select class="sec30">${opts(['DC30F','DC30C','M30F','EC30F'],data.sec30||'DC30F')}</select></div>
+ <div><label>جالی والا پلہ؟ / D29</label><select class="jali"><option value="no" ${data.jali?'':'selected'}>نہیں</option><option value="yes" ${data.jali?'selected':''}>ہاں</option></select></div>
+ <div><label>تعداد / Quantity</label><input class="qty" type="number" min="1" value="${data.qty||1}"></div>
+ <div><label>Width (inches) / چوڑائی</label><input class="width" type="number" min="0" step="0.125" value="${data.width||48}"></div>
+ <div><label>Height (inches) / اونچائی</label><input class="height" type="number" min="0" step="0.125" value="${data.height||48}"></div>
+ <div><label>Hardware override (Rs/window, 0 = default)</label><input class="hardware" type="number" min="0" value="${data.hardware||0}"></div>
+ </div><div class="actions"><button class="secondary" onclick="this.closest('.window').remove();calculate()">Remove / حذف کریں</button></div>`;
+ div.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));document.getElementById('windows').appendChild(div);calculate();
+}
+function sectionLines(w){
+ const width=Number(w.querySelector('.width').value)||0,height=Number(w.querySelector('.height').value)||0,qty=Math.max(1,Number(w.querySelector('.qty').value)||1);
+ const s26=w.querySelector('.sec26').value,s30=w.querySelector('.sec30').value,jali=w.querySelector('.jali').value==='yes';
+ const addF=(code,len)=>len+(/F$/.test(code)?0.25:0);
+ const lines=[];function add(code,pieces,lengthIn){const len=addF(code,lengthIn);lines.push({code,pieces:pieces*qty,eachIn:len,feet:pieces*len/12*qty,rate:getRate(code)});}
+ // Outer frame: one bottom 26, one top and two sides 30.
+ add(s26,1,width);add(s30,1,width);add(s30,2,height);
+ // Two sashes: each has M23 on left, M28 on right, and M24 at top and bottom.
+ add('M23',2,height);add('M28',2,height);add('M24',4,width/2);
+ if(jali){add('D29',2,height);add('D29',2,width/2);}
+ return lines;
+}
+function measurementInches(){
+ const feet=Math.max(0,Number(document.getElementById('measureFeet').value)||0);
+ const inches=Math.max(0,Number(document.getElementById('measureInches').value)||0);
+ const suter=Math.max(0,Math.min(7,Number(document.getElementById('measureSuter').value)||0));
+ const total=feet*12+inches+suter/8;
+ document.getElementById('measureResult').textContent=Number(total.toFixed(3)).toString();
+ return total;
+}
+function applyMeasurement(which){
+ const first=document.querySelector('.window');
+ if(!first){document.getElementById('measureStatus').textContent='پہلے نئی Window شامل کریں۔';return}
+   first.querySelector(which==='width'?'.width':'.height').value=Number(measurementInches().toFixed(3));
+ calculate();
+ document.getElementById('measureStatus').textContent=(which==='width'?'چوڑائی':'اونچائی')+' پہلی ونڈو میں درج ہوگئی۔';
+}
+function val(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
+function money(n){return 'Rs '+Math.round(n).toLocaleString('en-PK')}
+function calculate(){
+ let alGross=0,glass=0,hardware=0,labour=0;const allLines={};
+ document.querySelectorAll('.window').forEach(w=>{
+ const q=Math.max(1,Number(w.querySelector('.qty').value)||1),width=Number(w.querySelector('.width').value)||0,height=Number(w.querySelector('.height').value)||0;
+ sectionLines(w).forEach(x=>{const key=x.code;if(!allLines[key])allLines[key]={pieces:0,feet:0,rate:x.rate,amount:0};allLines[key].pieces+=x.pieces;allLines[key].feet+=x.feet;allLines[key].rate=x.rate;allLines[key].amount+=x.feet*x.rate;alGross+=x.feet*x.rate;});
+ const area=width*height/144*q;glass+=area*val('glassRate')*(1-Math.min(100,val('glassDiscount'))/100);
+ hardware+=q*((Number(w.querySelector('.hardware').value)||0)||val('hardwareRate'));
+ });
+ const al=alGross*(1-Math.min(100,val('discount'))/100);
+ labour=Object.values(allLines).reduce((a,x)=>a+x.feet,0)*val('labourRate');
+ document.getElementById('alTotal').textContent=money(al);document.getElementById('glassTotal').textContent=money(glass);document.getElementById('hardwareTotal').textContent=money(hardware);document.getElementById('labourTotal').textContent=money(labour);
+ const total=al+glass+hardware+labour;document.getElementById('grandTotal').textContent=money(total);const final=val('finalDeal')||total;document.getElementById('balance').textContent=money(Math.max(0,final-val('advance')));
+ const rows=Object.entries(allLines).map(([code,x])=>`<tr><td>${code}</td><td>${x.pieces}</td><td>${x.feet.toFixed(2)}</td><td>${money(x.rate)}</td><td>${money(x.amount*(1-Math.min(100,val('discount'))/100))}</td></tr>`).join('');
+ document.getElementById('sectionBreakdown').innerHTML='<h3>Section-wise detail / ہر سیکشن کا حساب</h3><table><thead><tr><th>Section</th><th>Pieces</th><th>Running ft</th><th>Rate/ft</th><th>Total (after aluminium discount)</th></tr></thead><tbody>'+rows+'</tbody></table><p class="note">Aluminium section amount پر '+val('discount')+'% رعایت لاگو ہے۔</p>';
+ return {al,glass,hardware,labour,total,final,balance:Math.max(0,final-val('advance')),alGross,sectionLines:allLines};
+}
+function payload(){const totals=calculate();return {bismillah:document.getElementById('bismillah').checked,customer:document.getElementById('customer').value,mobile:document.getElementById('mobile').value,date:document.getElementById('date').value,estimateNo:document.getElementById('estimateNo').value,rates:{glassRate:val('glassRate'),hardwareRate:val('hardwareRate'),labourRate:val('labourRate'),discount:val('discount'),glassDiscount:val('glassDiscount'),sectionRates:defaultRate,sectionColor:document.getElementById('sectionColor').value},windows:[...document.querySelectorAll('.window')].map(w=>({sec26:w.querySelector('.sec26').value,sec30:w.querySelector('.sec30').value,jali:w.querySelector('.jali').value==='yes',qty:Number(w.querySelector('.qty').value)||1,width:Number(w.querySelector('.width').value)||0,height:Number(w.querySelector('.height').value)||0,hardware:Number(w.querySelector('.hardware').value)||0})),advance:val('advance'),finalDeal:val('finalDeal'),totals,stamp:new Date().toISOString()}}
+function saveEstimate(){const p=payload();if(!p.customer.trim()){document.getElementById('status').textContent='پہلے کسٹمر کا نام لکھیں۔';return}let arr=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');arr.unshift(p);localStorage.setItem('gEstimateSaved',JSON.stringify(arr));document.getElementById('status').textContent='اندازہ اس browser میں محفوظ ہوگیا۔';renderSaved()}
+function renderSaved(){let all=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');const q=(document.getElementById('search').value||'').toLowerCase();const arr=all.map((x,i)=>({...x,_index:i})).filter(x=>(x.customer+' '+x.mobile).toLowerCase().includes(q));document.getElementById('savedList').innerHTML=arr.length?'<table><thead><tr><th>Customer</th><th>Date</th><th>Total</th><th>Action</th></tr></thead><tbody>'+arr.map(x=>`<tr><td>${escapeHtml(x.customer)}<br>${escapeHtml(x.mobile||'')}</td><td>${escapeHtml(x.date||'')}</td><td>${money(x.finalDeal||x.totals.total)}</td><td><button class="secondary" onclick="loadEstimate(${x._index})">Open</button> <button class="secondary" onclick="deleteEstimate(${x._index})">Delete</button></td></tr>`).join('')+'</tbody></table>':'<p class="note">کوئی محفوظ اندازہ نہیں ملا۔</p>'}
+function loadEstimate(i){const arr=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');const p=arr[i];if(!p)return;document.getElementById('bismillah').checked=p.bismillah!==false;document.getElementById('customer').value=p.customer||'';document.getElementById('mobile').value=p.mobile||'';document.getElementById('date').value=p.date||'';document.getElementById('estimateNo').value=p.estimateNo||'';for(const k of ['glassRate','hardwareRate','labourRate','discount','glassDiscount'])if(p.rates&&p.rates[k]!==undefined)document.getElementById(k).value=p.rates[k];if(p.rates&&p.rates.sectionRates){Object.assign(defaultRate,p.rates.sectionRates);localStorage.setItem('primeSectionRates',JSON.stringify(defaultRate));}if(p.rates&&p.rates.sectionColor!==undefined)document.getElementById('sectionColor').value=p.rates.sectionColor;renderRateEditor();document.getElementById('advance').value=p.advance||0;document.getElementById('finalDeal').value=p.finalDeal||'';document.getElementById('windows').innerHTML='';count=0;(p.windows||[]).forEach(w=>addWindow(w));calculate();document.getElementById('status').textContent='محفوظ اندازہ کھل گیا۔ تبدیلی کے بعد دوبارہ Save کریں تو نئی کاپی محفوظ ہوگی۔';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteEstimate(i){if(!confirm('یہ محفوظ اندازہ حذف کریں؟'))return;const arr=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');arr.splice(i,1);localStorage.setItem('gEstimateSaved',JSON.stringify(arr));renderSaved()}
+function exportBackup(){
+ const saved=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');
+ const blob=new Blob([JSON.stringify({app:'G Estimate Calculator',version:2,exportedAt:new Date().toISOString(),estimates:saved},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='G-Estimate-Backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ document.getElementById('status').textContent='بیک اپ فائل ڈاؤن لوڈ کرنے کی کوشش کی گئی ہے۔ Downloads فولڈر چیک کریں۔';
+}
+function importBackup(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{try{
+  const parsed=JSON.parse(reader.result);const incoming=Array.isArray(parsed)?parsed:parsed.estimates;
+  if(!Array.isArray(incoming)||incoming.some(x=>!x||typeof x!=='object'||!Array.isArray(x.windows)||!x.totals))throw new Error('invalid');
+  if(!confirm('بیک اپ میں '+incoming.length+' اندازے ہیں۔ موجودہ اندازوں کے ساتھ شامل کریں؟ Cancel دبانے سے کچھ تبدیل نہیں ہوگا۔'))return;
+  const existing=JSON.parse(localStorage.getItem('gEstimateSaved')||'[]');
+  localStorage.setItem('gEstimateSaved',JSON.stringify([...incoming,...existing]));renderSaved();document.getElementById('status').textContent='بیک اپ کے اندازے واپس آگئے ہیں۔';
+ }catch(e){document.getElementById('status').textContent='یہ بیک اپ فائل درست نہیں۔ اصل G Estimate Backup فائل منتخب کریں۔';}finally{event.target.value='';}};reader.readAsText(file);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shareEstimate(){const p=payload();const textOut=`${document.getElementById('bismillah').checked?'بسم اللہ الرحمن الرحیم\n':''}Prime Aluminum & Glass Phularwan\nG Estimate Calculator\nCustomer: ${p.customer}\nMobile: ${p.mobile}\nDate: ${p.date}\nAluminium: ${money(p.totals.al)}\nGlass: ${money(p.totals.glass)}\nHardware: ${money(p.totals.hardware)}\nLabour: ${money(p.totals.labour)}\nOriginal Estimate: ${money(p.totals.total)}\nFinal Deal: ${money(p.finalDeal||p.totals.total)}\nAdvance: ${money(p.advance)}\nBalance: ${money(p.totals.balance)}\nWastage: 0`;if(navigator.share)navigator.share({title:'G Estimate Calculator',text:textOut}).catch(()=>printText(textOut));else printText(textOut)}
+function printText(t){const w=window.open('','_blank');if(!w){document.getElementById('status').textContent='Share popup block ہوا؛ براہ کرم browser popup allow کریں۔';return}w.document.write('<pre style="font:16px Arial;white-space:pre-wrap;padding:20px">'+escapeHtml(t)+'</pre><button onclick="window.print()">Print / Save PDF</button>')}
+function printEstimate(){
+ const p=payload();
+ const bismillah=document.getElementById('bismillah').checked?'<div class="bismillah">بسم اللہ الرحمن الرحیم</div>':'';
+ const rows=Object.entries(p.totals.sectionLines||{}).map(([code,x])=>`<tr><td>${escapeHtml(code)}</td><td>${x.pieces}</td><td>${x.feet.toFixed(2)}</td><td>${money(x.rate)}</td><td>${money(x.amount*(1-Math.min(100,p.rates.discount)/100))}</td></tr>`).join('');
+ const w=window.open('','_blank');
+ if(!w){document.getElementById('status').textContent='PDF کے لیے browser میں pop-ups allow کریں۔';return}
+ w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estimate ${escapeHtml(p.estimateNo||'')}</title><style>
+ body{font-family:Arial,sans-serif;color:#17212b;margin:24px}h1,h2,p{margin:4px 0}header{text-align:center;border-bottom:2px solid #16324f;padding-bottom:12px;margin-bottom:16px}.bismillah{font-size:22px;text-align:center;margin:12px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.meta div{padding:8px;background:#f4f7fa;border-radius:5px}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:7px 4px;text-align:left}th{background:#edf2f7}.totals{margin:18px 0 0 auto;width:320px}.totals div{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ddd}.grand{font-weight:bold;font-size:18px}.foot{margin-top:28px;color:#64748b;font-size:12px}@media print{body{margin:10mm}button{display:none}table{font-size:9px}}</style></head><body>
+ <header>${bismillah}<h1>Prime Aluminum &amp; Glass</h1><p>Phularwan</p><h2>Estimate / تخمینہ</h2></header>
+ <div class="meta"><div><b>Customer:</b> ${escapeHtml(p.customer||'—')}</div><div><b>Mobile:</b> ${escapeHtml(p.mobile||'—')}</div><div><b>Date:</b> ${escapeHtml(p.date||'—')}</div><div><b>Estimate No:</b> ${escapeHtml(p.estimateNo||'—')}</div></div>
+ <table><thead><tr><th>Section</th><th>Pieces</th><th>Running ft</th><th>Rate/ft</th><th>Aluminium amount</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="totals"><div><span>Aluminium</span><b>${money(p.totals.al)}</b></div><div><span>Glass</span><b>${money(p.totals.glass)}</b></div><div><span>Hardware</span><b>${money(p.totals.hardware)}</b></div><div><span>Labour</span><b>${money(p.totals.labour)}</b></div><div><span>Estimate Total</span><b>${money(p.totals.total)}</b></div><div><span>Final Deal</span><b>${money(p.finalDeal||p.totals.total)}</b></div><div><span>Advance</span><b>${money(p.advance)}</b></div><div class="grand"><span>Balance</span><b>${money(p.totals.balance)}</b></div></div>
+ <p class="foot">Wastage: not included. Thank you for your business.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`);
+ w.document.close();
+}
 
-  <div class="max-w-5xl mx-auto">
-    <!-- Top Header -->
-    <div class="bg-gradient-to-l from-slate-900 via-slate-800 to-sky-900 text-white rounded-2xl p-5 shadow-lg mb-6">
-      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <div class="text-center md:text-right">
-          <h1 class="text-2xl md:text-3xl font-bold tracking-wide text-amber-400">Prime Aluminum Phularwan</h1>
-          <p class="text-sm md:text-base text-sky-100 mt-1">پتہ: Nearby Ibrahim Khalilullah Masjid, Phularwan (نزد ابراہیم خلیل اللہ مسجد، پھلروان)</p>
-          <p class="text-xs text-slate-300 mt-1">ایلومینیم ونڈو، فکس ونڈو اور ڈور ایسٹیمیٹ کیلکولیٹر • مکمل رننگ فٹ اور PDF بل</p>
-        </div>
-        <div class="flex flex-wrap gap-2 no-print">
-          <button onclick="downloadPDF()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
-            <span>📄 PDF ڈاؤن لوڈ کریں</span>
-          </button>
-          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
-            <span>🖨️ پرنٹ</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Form Card -->
-    <div class="bg-white rounded-2xl shadow-md p-5 mb-6 border border-slate-200 no-print">
-      <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4">1. کسٹمر، تاریخ، کلر، گیج، آئٹم کی قسم اور سائز (انچوں میں)</h2>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-5">
-        <div>
-          <label class="block text-sm font-semibold mb-1">کسٹمر کا نام</label>
-          <input type="text" id="customerName" placeholder="نام درج کریں" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">تاریخ</label>
-          <input type="date" id="estimateDate" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">کلر / کوٹنگ</label>
-          <select id="colorType" onchange="calculateAll()">
-            <option value="DULL">DULL (ڈل)</option>
-            <option value="H23 / PC-RAL">H23 / PC-RAL</option>
-            <option value="SAHARA / BROWN">SAHARA / BROWN (براؤن)</option>
-            <option value="BLACK / MULTI">BLACK / MULTI (بلیک)</option>
-            <option value="WOOD COAT">WOOD COAT (ووڈ کوٹ)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">موٹائی / گیج (Thickness)</label>
-          <select id="thickness" onchange="calculateAll()">
-            <option value="1.2mm">1.2mm</option>
-            <option value="1.6mm">1.6mm</option>
-            <option value="2mm">2mm</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-        <div>
-          <label class="block text-sm font-semibold mb-1">آئٹم کی قسم (Item Type)</label>
-          <select id="itemType" onchange="onItemTypeChange()">
-            <option value="window">ونڈو (سلائیڈنگ + جالی)</option>
-            <option value="fix">فکس ونڈو (Fix Window)</option>
-            <option value="door">ڈور سیٹ (Door Set)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">ڈسکاؤنٹ (%)</label>
-          <input type="number" id="discountPercent" value="0" min="0" max="100" oninput="calculateAll()" />
-        </div>
-      </div>
-
-      <!-- Multiple Window/Door Sizes Section -->
-      <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-5">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h3 class="font-bold text-sky-900">ونڈو / ڈور کے سائز (چوڑائی × اونچائی انچوں میں اور تعداد)</h3>
-          <button type="button" onclick="addSizeRow()" class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-3 py-1.5 rounded-lg shadow transition">
-            + مزید سائز شامل کریں
-          </button>
-        </div>
-
-        <div id="sizesContainer" class="space-y-2.5"></div>
-
-        <div class="mt-3 pt-2 border-t border-sky-200 flex flex-wrap gap-4 text-sm font-semibold text-sky-950">
-          <span>کل یونٹس (تعداد): <strong id="summaryTotalUnits" class="num-ltr">1</strong></span>
-          <span>کل رقبہ (Sq.Ft): <strong id="summaryTotalSqFt" class="num-ltr">0.00</strong></span>
-        </div>
-      </div>
-
-      <!-- Door Specific Options -->
-      <div id="doorOptionsBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
-        <h3 class="font-bold text-amber-900 mb-3">ڈور چوکھٹ اور پلہ سیکشن</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-sm font-semibold mb-1">ڈور چوکھٹ سیکشن</label>
-            <select id="doorChokhat" onchange="calculateAll()">
-              <option value="D42F">D42F (+2.5" each)</option>
-              <option value="D54F">D54F (+2.5" each)</option>
-              <option value="D51F">D51F (+2.5" each)</option>
-              <option value="D42">D42 (Exact)</option>
-              <option value="D51">D51 (Exact)</option>
-              <option value="D54">D54 (Exact)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold mb-1">ڈور پلہ سیکشن</label>
-            <select id="doorPalla" onchange="calculateAll()">
-              <option value="D50A">D50A</option>
-              <option value="D50B">D50B</option>
-              <option value="D50">D50</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold mb-1">D52 ڈیوائیڈر پیس (فی ڈور)</label>
-            <input type="number" id="d52Count" value="1" min="0" oninput="calculateAll()" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 2: Sections Table -->
-      <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-3">2. سیکشنز منتخب کریں (رننگ فٹ اور ریٹ)</h2>
-      <p class="text-xs text-slate-500 mb-3">جو سیکشن ٹک ہوگا اس کی رننگ فٹ اور رقم خودکار شمار ہوگی۔ ریٹ آپ خود بھی تبدیل کر سکتے ہیں۔</p>
-
-      <div class="overflow-x-auto mb-4">
-        <table class="w-full text-sm border-collapse border border-slate-300">
-          <thead class="bg-slate-800 text-white">
-            <tr>
-              <th class="p-2.5 border border-slate-600 text-center w-12">منتخب</th>
-              <th class="p-2.5 border border-slate-600 text-right">سیکشن</th>
-              <th class="p-2.5 border border-slate-600 text-right">فارمولا / تفصیل</th>
-              <th class="p-2.5 border border-slate-600 text-center">کل رننگ فٹ (R.Ft)</th>
-              <th class="p-2.5 border border-slate-600 text-center w-32">ریٹ فی R.Ft (Rs)</th>
-              <th class="p-2.5 border border-slate-600 text-left">کل رقم (Rs)</th>
-            </tr>
-          </thead>
-          <tbody id="sectionsTableBody"></tbody>
-        </table>
-      </div>
-
-      <!-- Section 3: Custom Section -->
-      <div class="mb-6">
-        <button type="button" onclick="addCustomSection()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
-          + خود سیکشن منتخب کریں (Custom Section)
-        </button>
-      </div>
-
-      <!-- Section 4: Sq.Ft, Glass, Hardware, Labour -->
-      <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4">3. اسکوائر فٹ ریٹ، جارجین بار، ہارڈویئر، شیشہ اور لیبر</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-5">
-        <div>
-          <label class="block text-sm font-semibold mb-1">اسکوائر فٹ ریٹ (Rs / Sq.Ft)</label>
-          <input type="number" id="sqftRate" value="0" min="0" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">جارجین بار ایریا (Sq.Ft)</label>
-          <input type="number" id="georgianArea" value="0" min="0" step="0.1" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">جارجین بار ریٹ (Rs / Sq.Ft)</label>
-          <input type="number" id="georgianRate" value="0" min="0" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">ہارڈویئر (1 یونٹ کی رقم Rs)</label>
-          <input type="number" id="hardwarePerUnit" value="0" min="0" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">شیشہ / گلاس ریٹ (Rs / Sq.Ft)</label>
-          <input type="number" id="glassRate" value="0" min="0" oninput="calculateAll()" />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1">لیبر اور فٹنگ ریٹ (Rs / Sq.Ft)</label>
-          <input type="number" id="labourRate" value="0" min="0" oninput="calculateAll()" />
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-3">
-        <button type="button" onclick="saveRates()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition">
-          💾 ریٹس محفوظ کریں (Save Rates)
-        </button>
-        <button type="button" onclick="addToQuotationList()" class="bg-sky-700 hover:bg-sky-800 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition">
-          ➕ موجودہ آئٹم کو بل فہرست میں شامل کریں
-        </button>
-      </div>
-    </div>
-
-    <!-- Printable / PDF Quotation Card -->
-    <div id="printable-bill" class="bg-white rounded-2xl shadow-lg p-6 border border-slate-300">
-      <div class="border-b-2 border-slate-800 pb-4 mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <h2 class="text-2xl font-bold text-slate-900">Prime Aluminum Phularwan</h2>
-          <p class="text-sm font-semibold text-slate-700">پتہ: Nearby Ibrahim Khalilullah Masjid, Phularwan</p>
-          <p class="text-xs text-slate-600">نزد ابراہیم خلیل اللہ مسجد، پھلروان</p>
-        </div>
-        <div class="text-right sm:text-left bg-slate-100 px-4 py-2 rounded-lg border border-slate-200">
-          <div class="text-sm font-bold text-slate-800">ایسٹیمیٹ / کوٹیشن بل</div>
-          <div class="text-xs text-slate-600 mt-1">تاریخ: <span id="billDate" class="font-semibold num-ltr">-</span></div>
-          <div class="text-xs text-slate-600">کسٹمر: <span id="billCustomer" class="font-semibold">-</span></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs mb-4">
-        <div><span class="text-slate-500">آئٹم کی قسم:</span> <strong id="billItemType">-</strong></div>
-        <div><span class="text-slate-500">کلر / کوٹنگ:</span> <strong id="billColor">-</strong></div>
-        <div><span class="text-slate-500">گیج / موٹائی:</span> <strong id="billThickness" class="num-ltr">-</strong></div>
-        <div><span class="text-slate-500">کل یونٹس / رقبہ:</span> <strong id="billUnitsArea" class="num-ltr">-</strong></div>
-      </div>
-
-      <div class="mb-4">
-        <h3 class="text-sm font-bold text-slate-800 mb-2">سائز کی تفصیل:</h3>
-        <table class="w-full text-xs border-collapse border border-slate-300">
-          <thead class="bg-slate-200 text-slate-800">
-            <tr>
-              <th class="p-2 border border-slate-300 text-center">#</th>
-              <th class="p-2 border border-slate-300 text-center">چوڑائی (انچ)</th>
-              <th class="p-2 border border-slate-300 text-center">اونچائی (انچ)</th>
-              <th class="p-2 border border-slate-300 text-center">تعداد</th>
-              <th class="p-2 border border-slate-300 text-center">رقبہ (Sq.Ft)</th>
-            </tr>
-          </thead>
-          <tbody id="billSizesBody"></tbody>
-        </table>
-      </div>
-
-      <div class="mb-4">
-        <h3 class="text-sm font-bold text-slate-800 mb-2">سیکشنز اور میٹریل تفصیل:</h3>
-        <table class="w-full text-xs border-collapse border border-slate-300">
-          <thead class="bg-slate-800 text-white">
-            <tr>
-              <th class="p-2 border border-slate-600 text-right">تفصیل</th>
-              <th class="p-2 border border-slate-600 text-center">مقدار / R.Ft</th>
-              <th class="p-2 border border-slate-600 text-center">ریٹ (Rs)</th>
-              <th class="p-2 border border-slate-600 text-left">کل رقم (Rs)</th>
-            </tr>
-          </thead>
-          <tbody id="billItemsBody"></tbody>
-        </table>
-      </div>
-
-      <div id="savedListWrapper" class="hidden mb-4">
-        <h3 class="text-sm font-bold text-slate-800 mb-2">اضافی شامل کردہ آئٹمز کی فہرست:</h3>
-        <table class="w-full text-xs border-collapse border border-slate-300">
-          <thead class="bg-sky-900 text-white">
-            <tr>
-              <th class="p-2 border border-slate-600 text-right">آئٹم</th>
-              <th class="p-2 border border-slate-600 text-center">سائز / یونٹس</th>
-              <th class="p-2 border border-slate-600 text-left">رقم (Rs)</th>
-              <th class="p-2 border border-slate-600 text-center no-print">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="savedListBody"></tbody>
-        </table>
-      </div>
-
-      <div class="flex justify-end">
-        <div class="w-full sm:w-80 bg-slate-50 border border-slate-300 rounded-xl p-4 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span>سب ٹوٹل (Sub Total):</span>
-            <strong id="billSubTotal" class="num-ltr">Rs 0</strong>
-          </div>
-          <div class="flex justify-between text-rose-600">
-            <span>ڈسکاؤنٹ (<span id="billDiscountPct" class="num-ltr">0</span>%):</span>
-            <strong id="billDiscountAmt" class="num-ltr">- Rs 0</strong>
-          </div>
-          <div class="border-t border-slate-300 pt-2 flex justify-between text-base font-bold text-emerald-700">
-            <span>گرینڈ ٹوٹل (Grand Total):</span>
-            <span id="billGrandTotal" class="num-ltr">Rs 0</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
-        <p class="text-xs text-slate-500">شکریہ! Prime Aluminum Phularwan — معیاری ایلومینیم ونڈوز اور ڈورز</p>
-        <button onclick="downloadPDF()" class="no-print bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
-          📄 PDF بل ڈاؤن لوڈ کریں
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    document.getElementById('estimateDate').valueAsDate = new Date();
-
-    let sizes = [
-      { width: 48, height: 48, qty: 1 }
-    ];
-
-    let savedQuotationItems = [];
-
-    const defaultSections = {
-      window: [
-        { id: 'M23', name: 'M23 (Outer Frame)', formulaDesc: '2×W + 2×H', checked: true, rate: 280, calc: (w, h) => (2 * w + 2 * h) / 12 },
-        { id: 'M24', name: 'M24 (Sliding Sash)', formulaDesc: '2×W + 4×H', checked: true, rate: 240, calc: (w, h) => (2 * w + 4 * h) / 12 },
-        { id: 'M28', name: 'M28 (Interlock)', formulaDesc: '2×H', checked: true, rate: 210, calc: (w, h) => (2 * h) / 12 },
-        { id: 'M26', name: 'M26 (Jali Frame)', formulaDesc: 'W + 2×H', checked: true, rate: 190, calc: (w, h) => (w + 2 * h) / 12 },
-        { id: 'D29', name: 'D29 (U-Channel / Track)', formulaDesc: '2×W + 2×H', checked: false, rate: 120, calc: (w, h) => (2 * w + 2 * h) / 12 }
-      ],
-      fix: [
-        { id: 'FIX_FRAME', name: 'Fix Outer Frame (فکس فریم)', formulaDesc: '2×W + 2×H', checked: true, rate: 260, calc: (w, h) => (2 * w + 2 * h) / 12 },
-        { id: 'FIX_BEAD', name: 'Glass Beading (گلاس گولا)', formulaDesc: '2×W + 2×H', checked: true, rate: 110, calc: (w, h) => (2 * w + 2 * h) / 12 },
-        { id: 'FIX_DIV', name: 'Center Mullion / Divider', formulaDesc: '1×H', checked: false, rate: 220, calc: (w, h) => (h) / 12 }
-      ],
-      door: [
-        { id: 'CHOKHAT', name: 'Door Chokhat (چوکھٹ)', formulaDesc: 'W + 2×H', checked: true, rate: 380, calc: (w, h) => {
-          const c = document.getElementById('doorChokhat')?.value || 'D42F';
-          const extra = c.endsWith('F') ? 2.5 : 0;
-          return ((w + extra) + 2 * (h + extra)) / 12;
-        }},
-        { id: 'PALLA', name: 'Door Palla (پلہ)', formulaDesc: '2×W + 2×H', checked: true, rate: 420, calc: (w, h) => (2 * w + 2 * h) / 12 },
-        { id: 'D52', name: 'D52 Divider', formulaDesc: 'W × Pieces', checked: true, rate: 260, calc: (w, h) => {
-          const pieces = parseFloat(document.getElementById('d52Count')?.value) || 0;
-          return (w * pieces) / 12;
-        }},
-        { id: 'D46', name: 'D46 Beading (گولا)', formulaDesc: '4×W + 4×H', checked: true, rate: 110, calc: (w, h) => (4 * w + 4 * h) / 12 }
-      ]
-    };
-
-    let currentSections = [];
-    let customSections = [];
-
-    function loadSavedRates() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('prime_alu_rates_v1'));
-        if (saved) {
-          document.getElementById('sqftRate').value = saved.sqftRate || 0;
-          document.getElementById('georgianRate').value = saved.georgianRate || 0;
-          document.getElementById('hardwarePerUnit').value = saved.hardwarePerUnit || 0;
-          document.getElementById('glassRate').value = saved.glassRate || 0;
-          document.getElementById('labourRate').value = saved.labourRate || 0;
-        }
-      } catch (e) {}
-    }
-
-    function saveRates() {
-      const rateMap = {};
-      currentSections.forEach(s => rateMap[s.id] = s.rate);
-      const data = {
-        sqftRate: parseFloat(document.getElementById('sqftRate').value) || 0,
-        georgianRate: parseFloat(document.getElementById('georgianRate').value) || 0,
-        hardwarePerUnit: parseFloat(document.getElementById('hardwarePerUnit').value) || 0,
-        glassRate: parseFloat(document.getElementById('glassRate').value) || 0,
-        labourRate: parseFloat(document.getElementById('labourRate').value) || 0,
-        sections: rateMap
-      };
-      localStorage.setItem('prime_alu_rates_v1', JSON.stringify(data));
-      alert('ریٹس کامیابی سے محفوظ ہو گئے ہیں!');
-    }
-
-    function renderSizes() {
-      const container = document.getElementById('sizesContainer');
-      container.innerHTML = '';
-      sizes.forEach((sz, idx) => {
-        const row = docume           
-            function calculateAll() {
-      let totalUnits = 0;
-      let totalSqFt = 0;
-
-      sizes.forEach(sz => {
-        const qty = sz.qty || 0;
-        totalUnits += qty;
-        totalSqFt += ((sz.width * sz.height) / 144) * qty;
-      });
-
-      document.getElementById('summaryTotalUnits').textContent = totalUnits;
-      document.getElementById('summaryTotalSqFt').textContent = totalSqFt.toFixed(2);
-
-      const tbody = document.getElementById('sectionsTableBody');
-      tbody.innerHTML = '';
-
-      let sectionsTotalAmount = 0;
-      const billRows = [];
-
-      currentSections.forEach((sec, idx) => {
-        let totalRft = 0;
-        sizes.forEach(sz => {
-          totalRft += sec.calc(sz.width, sz.height) * (sz.qty || 0);
-        });
-        const amount = sec.checked ? totalRft * sec.rate : 0;
-        if (sec.checked) {
-          sectionsTotalAmount += amount;
-          billRows.push({
-            desc: sec.name,
-            qtyText: totalRft.toFixed(2) + ' R.Ft',
-            rate: sec.rate,
-            amount: amount
-          });
-        }
-
-        const tr = document.createElement('tr');
-        tr.className = sec.checked ? 'bg-white' : 'bg-slate-50 text-slate-400';
-        tr.innerHTML = `
-          <td class="p-2 border border-slate-300 text-center">
-            <input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, false)" class="w-4 h-4 accent-sky-600" />
-          </td>
-          <td class="p-2 border border-slate-300 font-semibold">${sec.name}</td>
-          <td class="p-2 border border-slate-300 text-xs num-ltr text-right">${sec.formulaDesc}</td>
-          <td class="p-2 border border-slate-300 text-center font-semibold num-ltr">${totalRft.toFixed(2)}</td>
-          <td class="p-2 border border-slate-300 text-center">
-            <input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, false, this.value)" class="text-center p-1 text-sm" />
-          </td>
-          <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(amount).toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      customSections.forEach((sec, idx) => {
-        const amount = sec.checked ? sec.customRft * sec.rate : 0;
-        if (sec.checked) {
-          sectionsTotalAmount += amount;
-          billRows.push({
-            desc: sec.name + ' (کسٹم)',
-            qtyText: sec.customRft.toFixed(2) + ' R.Ft',
-            rate: sec.rate,
-            amount: amount
-          });
-        }
-
-        const tr = document.createElement('tr');
-        tr.className = 'bg-indigo-50/40';
-        tr.innerHTML = `
-          <td class="p-2 border border-slate-300 text-center">
-            <input type="checkbox" ${sec.checked ? 'checked' : ''} onchange="toggleSection(${idx}, true)" class="w-4 h-4 accent-indigo-600" />
-          </td>
-          <td class="p-2 border border-slate-300 font-semibold">${sec.name}</td>
-          <td class="p-2 border border-slate-300 text-xs">کسٹم R.Ft</td>
-          <td class="p-2 border border-slate-300 text-center">
-            <input type="number" value="${sec.customRft}" min="0" step="0.1" oninput="updateCustomRft(${idx}, this.value)" class="text-center p-1 text-sm w-24" />
-          </td>
-          <td class="p-2 border border-slate-300 text-center">
-            <input type="number" value="${sec.rate}" min="0" oninput="updateSectionRate(${idx}, true, this.value)" class="text-center p-1 text-sm" />
-          </td>
-          <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(amount).toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const sqftRate = parseFloat(document.getElementById('sqftRate').value) || 0;
-      const georgianArea = parseFloat(document.getElementById('georgianArea').value) || 0;
-      const georgianRate = parseFloat(document.getElementById('georgianRate').value) || 0;
-      const hardwarePerUnit = parseFloat(document.getElementById('hardwarePerUnit').value) || 0;
-      const glassRate = parseFloat(document.getElementById('glassRate').value) || 0;
-      const labourRate = parseFloat(document.getElementById('labourRate').value) || 0;
-
-      const sqftAmount = totalSqFt * sqftRate;
-      const georgianAmount = georgianArea * georgianRate;
-      const hardwareAmount = totalUnits * hardwarePerUnit;
-      const glassAmount = totalSqFt * glassRate;
-      const labourAmount = totalSqFt * labourRate;
-
-      if (sqftAmount > 0) billRows.push({ desc: 'اسکوائر فٹ چارجز', qtyText: totalSqFt.toFixed(2) + ' Sq.Ft', rate: sqftRate, amount: sqftAmount });
-      if (georgianAmount > 0) billRows.push({ desc: 'جارجین بار', qtyText: georgianArea.toFixed(2) + ' Sq.Ft', rate: georgianRate, amount: georgianAmount });
-      if (hardwareAmount > 0) billRows.push({ desc: 'ہارڈویئر', qtyText: totalUnits + ' یونٹس', rate: hardwarePerUnit, amount: hardwareAmount });
-      if (glassAmount > 0) billRows.push({ desc: 'شیشہ / گلاس', qtyText: totalSqFt.toFixed(2) + ' Sq.Ft', rate: glassRate, amount: glassAmount });
-      if (labourAmount > 0) billRows.push({ desc: 'لیبر اور فٹنگ', qtyText: totalSqFt.toFixed(2) + ' Sq.Ft', rate: labourRate, amount: labourAmount });
-
-      let savedExtraTotal = 0;
-      savedQuotationItems.forEach(it => savedExtraTotal += it.total);
-
-      const subTotal = sectionsTotalAmount + sqftAmount + georgianAmount + hardwareAmount + glassAmount + labourAmount + savedExtraTotal;
-      const discountPct = parseFloat(document.getElementById('discountPercent').value) || 0;
-      const discountAmt = (subTotal * discountPct) / 100;
-      const grandTotal = subTotal - discountAmt;
-
-      const typeLabels = {
-        window: 'ونڈو (سلائیڈنگ + جالی)',
-        fix: 'فکس ونڈو (Fix Window)',
-        door: 'ڈور سیٹ (Door Set)'
-      };
-      document.getElementById('billCustomer').textContent = document.getElementById('customerName').value || 'واک ان کسٹمر';
-      document.getElementById('billDate').textContent = document.getElementById('estimateDate').
-          document.getElementById('billDate').textContent = document.getElementById('estimateDate').value || '-';
-      document.getElementById('billItemType').textContent = typeLabels[document.getElementById('itemType').value];
-      document.getElementById('billColor').textContent = document.getElementById('colorType').value;
-      document.getElementById('billThickness').textContent = document.getElementById('thickness').value;
-      document.getElementById('billUnitsArea').textContent = `${totalUnits} یونٹس / ${totalSqFt.toFixed(2)} Sq.Ft`;
-
-      const billSizesBody = document.getElementById('billSizesBody');
-      billSizesBody.innerHTML = '';
-      sizes.forEach((sz, idx) => {
-        const area = ((sz.width * sz.height) / 144) * (sz.qty || 0);
-        billSizesBody.innerHTML += `
-          <tr>
-            <td class="p-1.5 border border-slate-300 text-center">${idx + 1}</td>
-            <td class="p-1.5 border border-slate-300 text-center num-ltr">${sz.width}"</td>
-            <td class="p-1.5 border border-slate-300 text-center num-ltr">${sz.height}"</td>
-            <td class="p-1.5 border border-slate-300 text-center num-ltr">${sz.qty}</td>
-            <td class="p-1.5 border border-slate-300 text-center num-ltr">${area.toFixed(2)}</td>
-          </tr>
-        `;
-      });
-
-      const billItemsBody = document.getElementById('billItemsBody');
-      billItemsBody.innerHTML = '';
-      if (billRows.length === 0) {
-        billItemsBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-400">کوئی سیکشن یا چارجز درج نہیں کیے گئے</td></tr>';
-      } else {
-        billRows.forEach(r => {
-          billItemsBody.innerHTML += `
-            <tr>
-              <td class="p-2 border border-slate-300 font-medium">${r.desc}</td>
-              <td class="p-2 border border-slate-300 text-center num-ltr">${r.qtyText}</td>
-              <td class="p-2 border border-slate-300 text-center num-ltr">Rs ${r.rate}</td>
-              <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(r.amount).toLocaleString()}</td>
-            </tr>
-          `;
-        });
-      }
-
-      document.getElementById('billSubTotal').textContent = 'Rs ' + Math.round(subTotal).toLocaleString();
-      document.getElementById('billDiscountPct').textContent = discountPct;
-      document.getElementById('billDiscountAmt').textContent = '- Rs ' + Math.round(discountAmt).toLocaleString();
-      document.getElementById('billGrandTotal').textContent = 'Rs ' + Math.round(grandTotal).toLocaleString();
-    }
-        function addToQuotationList() {
-      const typeLabels = {
-        window: 'ونڈو (سلائیڈنگ + جالی)',
-        fix: 'فکس ونڈو (Fix Window)',
-        door: 'ڈور سیٹ (Door Set)'
-      };
-      const currentSubText = document.getElementById('billSubTotal').textContent.replace(/[^\d]/g, '');
-      let existingSum = 0;
-      savedQuotationItems.forEach(i => existingSum += i.total);
-      const currentItemOnly = (parseFloat(currentSubText) || 0) - existingSum;
-
-      if (currentItemOnly <= 0) {
-        alert('براہ کرم پہلے موجودہ آئٹم کی قیمت یا سیکشن درج کریں۔');
-        return;
-      }
-
-      const sizeSummary = sizes.map(s => `${s.width}"×${s.height}" (${s.qty})`).join(', ');
-      savedQuotationItems.push({
-        label: typeLabels[document.getElementById('itemType').value],
-        details: sizeSummary,
-        total: currentItemOnly
-      });
-
-      renderSavedList();
-      calculateAll();
-    }
-
-    function removeSavedItem(idx) {
-      savedQuotationItems.splice(idx, 1);
-      renderSavedList();
-      calculateAll();
-    }
-
-    function renderSavedList() {
-      const wrapper = document.getElementById('savedListWrapper');
-      const body = document.getElementById('savedListBody');
-      if (savedQuotationItems.length === 0) {
-        wrapper.classList.add('hidden');
-        return;
-      }
-      wrapper.classList.remove('hidden');
-      body.innerHTML = '';
-      savedQuotationItems.forEach((item, idx) => {
-        body.innerHTML += `
-          <tr>
-            <td class="p-2 border border-slate-300 font-semibold">${item.label}</td>
-            <td class="p-2 border border-slate-300 text-center num-ltr">${item.details}</td>
-            <td class="p-2 border border-slate-300 text-left font-bold num-ltr">Rs ${Math.round(item.total).toLocaleString()}</td>
-            <td class="p-2 border border-slate-300 text-center no-print"><button onclick="removeSavedItem(${idx})" class="text-rose-600 font-bold">✕</button></td>
-          </tr>
-        `;
-      });
-    }
-
-    function downloadPDF() {
-      const element = document.getElementById('printable-bill');
-      const customer = (document.getElementById('customerName').value || 'Customer').trim();
-      const opt = {
-        margin: 8,
-        filename: `Prime_Aluminum_Estimate_${customer}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      html2pdf().set(opt).from(element).save();
-    }
-
-    loadSavedRates();
-    renderSizes();
-    onItemTypeChange();
-  </script>
-</body>
-</html>
+function newEstimate(){if(!confirm('نیا اندازہ شروع کریں؟'))return;['customer','mobile','estimateNo','advance','finalDeal'].forEach(id=>document.getElementById(id).value='');document.getElementById('windows').innerHTML='';count=0;addWindow();document.getElementById('status').textContent='';}
+['glassRate','hardwareRate','labourRate','discount','glassDiscount'].forEach(id=>document.getElementById(id).addEventListener('input',calculate));
+renderRateEditor();
+document.getElementById('date').value=new Date().toISOString().slice(0,10);['measureFeet','measureInches','measureSuter'].forEach(id=>document.getElementById(id).addEventListener('input',measurementInches));
+if(!document.getElementById('date').value)document.getElementById('date').value=new Date().toISOString().slice(0,10);addWindow();renderSaved();
+</script>
+</body></html>
